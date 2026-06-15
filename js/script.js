@@ -1,33 +1,81 @@
 "use strict";
 
-const movieDB = {
-  movies: [
-    "Логан",
-    "Лига справедливости",
-    "Ла-ла лэнд",
-    "Одержимость",
-    "Скотт Пилигрим против...",
-  ],
-};
+document.addEventListener("DOMContentLoaded", () => {
+  const movieDB = {
+    movies: [
+      "Логан",
+      "Лига справедливости",
+      "Ла-ла лэнд",
+      "Одержимость",
+      "Скотт Пилигрим против...",
+    ],
+  };
 
-const adv = document.querySelectorAll(".promo__adv img"),
-  poster = document.querySelector(".promo__bg"),
-  genre = poster.querySelector(".promo__genre"),
-  movieList = document.querySelector(".promo__interactive-list");
+  const adv = document.querySelectorAll(".promo__adv img"),
+    poster = document.querySelector(".promo__bg"),
+    genre = poster.querySelector(".promo__genre"),
+    movieList = document.querySelector(".promo__interactive-list"),
+    form = document.querySelector(".add"),
+    addInput = document.querySelector(".adding__input"),
+    checkbox = document.querySelector('[type="checkbox"]');
 
-adv.forEach((img) => img.remove());
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-genre.textContent = "драма";
+    let newFilm = addInput.value;
+    const favorite = checkbox.checked;
 
-poster.style.backgroundImage = 'url("img/bg.jpg")';
+    if (newFilm) {
+      if (newFilm.length > 15) {
+        newFilm = `${newFilm.substring(0, 15)}...`;
+      }
 
-movieList.textContent = "";
+      movieDB.movies.push(newFilm);
+      sortArr(movieDB.movies);
+      createMovieList(movieDB.movies, movieList);
+    }
 
-movieDB.movies.sort();
+    if (favorite) {
+      console.log("Добавляем любимый фильм");
+    }
 
-movieDB.movies.forEach(
-  (film, index) =>
-    (movieList.innerHTML += `<li class="promo__interactive-item">${index + 1}. ${film}
+    e.target.reset();
+  });
+
+  const deleteAdv = (arr) => arr.forEach((img) => img.remove());
+
+  const makeChanges = (post) => {
+    genre.textContent = "драма";
+
+    post.style.backgroundImage = 'url("img/bg.jpg")';
+  };
+
+  const sortArr = (arr) => {
+    arr.sort();
+  };
+
+  const createMovieList = (arrDate, parent) => {
+    parent.textContent = "";
+    sortArr(arrDate);
+
+    arrDate.forEach(
+      (film, index) =>
+        (parent.innerHTML += `<li class="promo__interactive-item">${index + 1}. ${film}
                             <div class="delete"></div>
                         </li>`),
-);
+    );
+
+    document.querySelectorAll(".delete").forEach((btn, index) => {
+      btn.addEventListener("click", () => {
+        btn.parentElement.remove();
+        movieDB.movies.splice(index, 1);
+
+        createMovieList(arrDate, parent);
+      });
+    });
+  };
+
+  deleteAdv(adv);
+  makeChanges(poster);
+  createMovieList(movieDB.movies, movieList);
+});
